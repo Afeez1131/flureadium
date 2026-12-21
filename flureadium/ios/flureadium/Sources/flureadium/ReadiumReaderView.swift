@@ -147,6 +147,15 @@ class ReadiumReaderView: NSObject, FlutterPlatformView, EPUBNavigatorDelegate, V
     print(TAG, "::init success")
   }
 
+
+  @MainActor func takeSelection() -> String? {
+    guard let value = readiumViewController.currentSelection?.locator.jsonString else {
+      return nil
+    }
+    readiumViewController.clearSelection()
+    return value
+  }
+
   @objc public func onCustomEditingAction() {
     print(TAG, "EditingAction::NOTA")
     // NOTE: This method will not actually be hit. It will try to find an "onEditingActionNota" function in the Responder chain!

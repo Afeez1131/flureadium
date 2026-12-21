@@ -101,6 +101,14 @@ class EpubReaderFragment : VisualReaderFragment(), EpubNavigatorFragment.Listene
         listener?.onPageLoaded()
     }
 
+
+    suspend fun takeSelection(): Locator? {
+        val view = epubNavigator ?: return null
+        val selection = view.currentSelection() ?: return null
+        view.clearSelection()
+        return selection.locator
+    }
+
     suspend fun firstVisibleElementLocator(): Locator? {
         val navigator = epubNavigator
         if (navigator == null) {
@@ -188,7 +196,10 @@ class EpubReaderFragment : VisualReaderFragment(), EpubNavigatorFragment.Listene
             return
         }
 
-        if (navigator.goBackward(animated)) {
+        val rtl = navigator.settings.value.readingProgression ==
+            org.readium.r2.navigator.preferences.ReadingProgression.RTL
+        val moved = if (rtl) navigator.goForward(animated) else navigator.goBackward(animated)
+        if (moved) {
             Log.d(TAG, "::goLeft: Went back.")
         } else {
             Log.d(TAG, "::goLeft: Couldn't go back.")
@@ -206,7 +217,10 @@ class EpubReaderFragment : VisualReaderFragment(), EpubNavigatorFragment.Listene
             return
         }
 
-        if (navigator.goForward(animated)) {
+        val rtl = navigator.settings.value.readingProgression ==
+            org.readium.r2.navigator.preferences.ReadingProgression.RTL
+        val moved = if (rtl) navigator.goBackward(animated) else navigator.goForward(animated)
+        if (moved) {
             Log.d(TAG, "::goRight: Went forward.")
         } else {
             Log.d(TAG, "::goRight: Couldn't go forward.")

@@ -103,6 +103,12 @@ internal class PublicationMethodCallHandler(
                 return loadPublication(pubUrlStr)
             }
 
+
+            "readeenSelection" -> {
+                return kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    Try.success(ReadiumReader.takeSelection()?.toJSON()?.toString())
+                }
+            }
             "openPublication" -> {
                 val args = arguments as List<Any?>
                 val pubUrlStr = args[0] as String

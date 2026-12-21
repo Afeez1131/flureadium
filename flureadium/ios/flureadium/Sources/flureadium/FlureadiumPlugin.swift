@@ -156,6 +156,11 @@ public class FlureadiumPlugin: NSObject, FlutterPlugin, ReadiumShared.WarningLog
         await self.closePublication()
         await MainActor.run { result(nil) }
       }
+
+    case "readeenSelection":
+      Task { @MainActor in
+        result(currentReaderView?.takeSelection())
+      }
     case "openPublication":
       let args = call.arguments as! [Any?]
       let pubUrlStr = args[0] as! String

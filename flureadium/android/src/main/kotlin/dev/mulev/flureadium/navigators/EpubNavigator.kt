@@ -95,6 +95,9 @@ class EpubNavigator : BaseNavigator, EpubReaderFragment.Listener {
     /**
      * EpubReaderFragment instance used as navigator.
      */
+
+    suspend fun takeSelection(): Locator? = epubNavigator?.takeSelection()
+
     private var epubNavigator: EpubReaderFragment? = null
 
     /**

@@ -195,6 +195,9 @@ object ReadiumReader : TimebasedNavigator.TimebasedListener, EpubNavigator.Visua
     private var audiobookNavigator: AudiobookNavigator? = null
     private var syncAudiobookNavigator: SyncAudiobookNavigator? = null
 
+
+    suspend fun takeSelection(): Locator? = epubNavigator?.takeSelection()
+
     private var epubNavigator: EpubNavigator? = null
 
     val epubCurrentLocator: Locator?
