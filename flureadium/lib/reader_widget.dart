@@ -21,12 +21,14 @@ ReadiumReaderChannel createReadiumReaderChannel(
   required ValueChanged<Locator> onPageChanged,
   ValueChanged<String>? onExternalLinkActivated,
   void Function(Offset)? onTap,
+  void Function(Locator)? onHighlightSelection,
 }) {
   return ReadiumReaderChannel(
     '$_viewType:$id',
     onPageChanged: onPageChanged,
     onExternalLinkActivated: onExternalLinkActivated,
     onTap: onTap,
+    onHighlightSelection: onHighlightSelection,
   );
 }
 
@@ -36,6 +38,7 @@ class ReadiumReaderWidget extends StatefulWidget {
     required this.publication,
     this.initialLocator,
     this.onTap,
+    this.onHighlightSelection,
     this.onExternalLinkActivated,
     this.onLocatorChanged,
     this.onReady,
@@ -59,6 +62,10 @@ class ReadiumReaderWidget extends StatefulWidget {
   /// The position is in logical pixels, relative to the top-left of the
   /// platform view.
   final void Function(Offset position)? onTap;
+
+  /// Readeen: called with the selection when the reader chooses Highlight in
+  /// the native text-selection menu (EPUB only).
+  final void Function(Locator selection)? onHighlightSelection;
 
   final Function(String)? onExternalLinkActivated;
   final void Function(Locator)? onLocatorChanged;
@@ -360,6 +367,7 @@ class _ReadiumReaderWidgetState extends State<ReadiumReaderWidget>
       },
       onExternalLinkActivated: widget.onExternalLinkActivated,
       onTap: widget.onTap,
+      onHighlightSelection: widget.onHighlightSelection,
     );
 
     // Register as current widget only after _channel is assigned.

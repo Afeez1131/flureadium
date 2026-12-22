@@ -26,6 +26,7 @@ class ReadiumReaderChannel extends MethodChannel {
     required this.onPageChanged,
     this.onExternalLinkActivated,
     this.onTap,
+    this.onHighlightSelection,
   }) {
     setMethodCallHandler(onMethodCall);
   }
@@ -40,6 +41,10 @@ class ReadiumReaderChannel extends MethodChannel {
   /// platform view. Senders on Android must divide `MotionEvent` coordinates
   /// by `displayMetrics.density` before posting them.
   void Function(Offset)? onTap;
+
+  /// Readeen: called with the selection when the reader chooses Highlight in
+  /// the native text-selection menu. The selection is already cleared.
+  void Function(Locator)? onHighlightSelection;
 
   /// Go e.g. navigate to a specific locator in the publication.
   Future<void> go(
@@ -191,6 +196,11 @@ class ReadiumReaderChannel extends MethodChannel {
           );
           R2Log.d('onTap $position');
           onTap?.call(position);
+
+          return null;
+        case 'onReadeenHighlight':
+          final locator = Locator.fromJsonString(call.arguments as String);
+          if (locator != null) onHighlightSelection?.call(locator);
 
           return null;
         default:

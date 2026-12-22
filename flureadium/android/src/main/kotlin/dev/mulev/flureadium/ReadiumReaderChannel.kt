@@ -16,4 +16,8 @@ internal class ReadiumReaderChannel(messenger: BinaryMessenger, name: String) :
 
     fun onTap(x: Double, y: Double) =
         invokeMethod("onTap", mapOf("x" to x, "y" to y))
+
+    /** Readeen: the reader chose Highlight in the text-selection menu. */
+    fun onReadeenHighlight(locator: Locator) =
+        invokeMethod("onReadeenHighlight", locator.toJSON().toString())
 }

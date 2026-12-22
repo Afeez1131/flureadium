@@ -2,6 +2,9 @@ package dev.mulev.flureadium.fragments
 
 import android.os.Bundle
 import android.util.Log
+import android.view.ActionMode
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -101,6 +104,33 @@ class EpubReaderFragment : VisualReaderFragment(), EpubNavigatorFragment.Listene
         listener?.onPageLoaded()
     }
 
+
+    /**
+     * Readeen: adds Highlight to the text-selection menu, next to the system
+     * actions. Choosing it hands the selection to Flutter and clears it.
+     */
+    private val highlightActionModeCallback = object : ActionMode.Callback {
+        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+            menu.add(Menu.NONE, HIGHLIGHT_MENU_ITEM, 0, "Highlight")
+            return true
+        }
+
+        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = false
+
+        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+            if (item.itemId != HIGHLIGHT_MENU_ITEM) return false
+            lifecycleScope.launch {
+                val locator = takeSelection()
+                mode.finish()
+                if (locator != null) {
+                    ReadiumReader.currentReaderWidget?.onReadeenHighlight(locator)
+                }
+            }
+            return true
+        }
+
+        override fun onDestroyActionMode(mode: ActionMode) {}
+    }
 
     suspend fun takeSelection(): Locator? {
         val view = epubNavigator ?: return null
@@ -363,7 +393,8 @@ class EpubReaderFragment : VisualReaderFragment(), EpubNavigatorFragment.Listene
                 // Readium uses WebViewAssetLoader.AssetsPathHandler under the surface.
                 servedAssets = listOf(
                     "flutter_assets/packages/flureadium/assets/.*",
-                )
+                ),
+                selectionActionModeCallback = highlightActionModeCallback,
             ),
             initialLocator = model.locator,
             listener = this,
@@ -412,5 +443,6 @@ class EpubReaderFragment : VisualReaderFragment(), EpubNavigatorFragment.Listene
 
     companion object {
         private const val NAVIGATOR_FRAGMENT_TAG = "READIUM_EPUB_READER_FRAGMENT"
+        private const val HIGHLIGHT_MENU_ITEM = 0x52454144
     }
 }

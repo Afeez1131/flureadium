@@ -330,6 +330,11 @@ class ReadiumReaderWidget(
         mainScope.launch { channel.onTap(x, y) }
     }
 
+    /** Readeen: forwards a Highlight chosen in the text-selection menu. */
+    fun onReadeenHighlight(locator: Locator) {
+        mainScope.launch { channel.onReadeenHighlight(locator) }
+    }
+
     override fun onVisualCurrentLocationChanged(locator: Locator) {
         Log.d(TAG, "::onVisualCurrentLocationChanged ${locatorDebugSummary(locator)}")
 

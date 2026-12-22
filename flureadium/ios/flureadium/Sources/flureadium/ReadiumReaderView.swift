@@ -117,6 +117,10 @@ class ReadiumReaderView: NSObject, FlutterPlatformView, EPUBNavigatorDelegate, V
     _view = EdgeTapInterceptView()
     super.init()
 
+    (_view as? EdgeTapInterceptView)?.onHighlightSelection = { [weak self] in
+      Task { @MainActor in self?.emitHighlightSelection() }
+    }
+
     channel.setMethodCallHandler(onMethodCall)
     readiumViewController.delegate = self
 
@@ -154,6 +158,12 @@ class ReadiumReaderView: NSObject, FlutterPlatformView, EPUBNavigatorDelegate, V
     }
     readiumViewController.clearSelection()
     return value
+  }
+
+  /// Readeen: sends the selected passage to Flutter and clears the selection.
+  @MainActor private func emitHighlightSelection() {
+    guard let locator = takeSelection() else { return }
+    channel.onReadeenHighlight(locatorJson: locator)
   }
 
   @objc public func onCustomEditingAction() {

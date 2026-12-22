@@ -2,7 +2,15 @@ import ReadiumNavigator
 import UIKit
 
 /// The editing actions shown in the EPUB long-press selection menu.
-let epubEditingActions: [EditingAction] = [.copy, .lookup, .translate]
+/// Readeen adds Highlight; UIKit finds its selector on `EdgeTapInterceptView`,
+/// the container view in the responder chain above Readium's web view.
+let epubEditingActions: [EditingAction] = [
+  .copy,
+  EditingAction(
+    title: "Highlight", action: #selector(EdgeTapInterceptView.readeenHighlightSelection)),
+  .lookup,
+  .translate,
+]
 
 /// Builds the configuration the EPUB reader hands to Readium.
 ///

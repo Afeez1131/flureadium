@@ -27,6 +27,7 @@ class ReadiumReaderWidget extends StatefulWidget {
     required this.publication,
     this.initialLocator,
     this.onTap,
+    this.onHighlightSelection,
     this.onExternalLinkActivated,
     this.onLocatorChanged,
     this.onReady,
@@ -38,6 +39,9 @@ class ReadiumReaderWidget extends StatefulWidget {
 
   /// Never invoked on web: there is no native tap source.
   final void Function(Offset position)? onTap;
+
+  /// Readeen: native selection-menu Highlight (EPUB on Android and iOS only).
+  final void Function(Locator selection)? onHighlightSelection;
 
   final Function(String)? onExternalLinkActivated;
   final void Function(Locator)? onLocatorChanged;

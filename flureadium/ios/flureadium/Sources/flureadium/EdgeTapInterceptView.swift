@@ -36,6 +36,14 @@
 import Foundation
 import UIKit
 
+extension EdgeTapInterceptView {
+  /// Readeen: target of the Highlight editing action. UIKit walks the
+  /// responder chain from the web view up to this container to find it.
+  @objc func readeenHighlightSelection() {
+    onHighlightSelection?()
+  }
+}
+
 /// Which edge zone a horizontal coordinate falls in, or `nil` for the middle.
 enum EdgeTapSide {
     case left
@@ -93,6 +101,9 @@ class EdgeTapInterceptView: UIView {
     var onSwipeLeft: (() -> Void)?
     /// Callback for swipe right gesture (in edge zones)
     var onSwipeRight: (() -> Void)?
+
+    /// Readeen: called when the reader chooses Highlight in the selection menu.
+    var onHighlightSelection: (() -> Void)?
     /// Edge threshold in absolute points (default 44pt, iOS HIG minimum tap target)
     var edgeThresholdPoints: CGFloat = 44.0
     /// When true, hitTest returns self for any touch in an edge zone, so the

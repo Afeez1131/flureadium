@@ -23,4 +23,9 @@ class ReadiumReaderChannel: FlutterMethodChannel {
   func onTap(position: CGPoint) {
     invokeMethod("onTap", arguments: ["x": Double(position.x), "y": Double(position.y)])
   }
+
+  /// Readeen: the reader chose Highlight in the text-selection menu.
+  func onReadeenHighlight(locatorJson: String) {
+    invokeMethod("onReadeenHighlight", arguments: locatorJson)
+  }
 }
