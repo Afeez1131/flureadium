@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flureadium_platform_interface/flureadium_platform_interface.dart';
 
 import 'reader_channel.dart';
+import 'src/readeen_pdf_style.dart';
 import 'src/reader/orientation_handler_mixin.dart';
 import 'src/reader/reader_lifecycle_mixin.dart';
 import 'src/reader/toc_skip_navigation_mixin.dart';
@@ -39,6 +40,7 @@ class ReadiumReaderWidget extends StatefulWidget {
     this.initialLocator,
     this.onTap,
     this.onHighlightSelection,
+    this.readeenPdfStyle,
     this.onExternalLinkActivated,
     this.onLocatorChanged,
     this.onReady,
@@ -66,6 +68,9 @@ class ReadiumReaderWidget extends StatefulWidget {
   /// Readeen: called with the selection when the reader chooses Highlight in
   /// the native text-selection menu (EPUB only).
   final void Function(Locator selection)? onHighlightSelection;
+
+  /// Readeen: PDF page direction and theme tint. Changes apply live.
+  final ReadeenPdfStyle? readeenPdfStyle;
 
   final Function(String)? onExternalLinkActivated;
   final void Function(Locator)? onLocatorChanged;
@@ -124,6 +129,10 @@ class _ReadiumReaderWidgetState extends State<ReadiumReaderWidget>
   @override
   void didUpdateWidget(final ReadiumReaderWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final style = widget.readeenPdfStyle;
+    if (style != null && style != oldWidget.readeenPdfStyle) {
+      _channel?.invokeMethod<void>('readeenPdfStyle', style.toMap());
+    }
     if (identical(widget.publication, oldWidget.publication)) {
       return;
     }
@@ -288,13 +297,15 @@ class _ReadiumReaderWidgetState extends State<ReadiumReaderWidget>
       (link) => link.type?.contains('pdf') ?? false,
     );
 
+    final pdfStyle = isPdf ? widget.readeenPdfStyle?.toMap() : null;
     final defaultPreferences = isPdf
-        ? _defaultPdfPreferences?.toJson()
+        ? {...?_defaultPdfPreferences?.toJson(), ...?pdfStyle}
         : _defaultPreferences?.toJson();
 
     final creationParams = <String, dynamic>{
       'pubIdentifier': publication.identifier,
       'preferences': defaultPreferences,
+      'readeenPdfStyle': pdfStyle,
       'initialLocator': widget.initialLocator == null
           ? null
           : json.encode(widget.initialLocator),

@@ -28,6 +28,7 @@ class ReadiumReaderWidget extends StatefulWidget {
     this.initialLocator,
     this.onTap,
     this.onHighlightSelection,
+    this.readeenPdfStyle,
     this.onExternalLinkActivated,
     this.onLocatorChanged,
     this.onReady,
@@ -42,6 +43,9 @@ class ReadiumReaderWidget extends StatefulWidget {
 
   /// Readeen: native selection-menu Highlight (EPUB on Android and iOS only).
   final void Function(Locator selection)? onHighlightSelection;
+
+  /// Readeen: PDF page direction and theme tint (Android and iOS only).
+  final ReadeenPdfStyle? readeenPdfStyle;
 
   final Function(String)? onExternalLinkActivated;
   final void Function(Locator)? onLocatorChanged;

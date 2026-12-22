@@ -6,6 +6,7 @@ import org.readium.adapter.pdfium.navigator.PdfiumPreferences
 import org.readium.r2.navigator.preferences.Axis
 import org.readium.r2.navigator.preferences.Configurable
 import org.readium.r2.navigator.preferences.Fit
+import org.readium.r2.navigator.preferences.ReadingProgression
 
 /**
  * PDF preferences for Flutter Readium.
@@ -18,6 +19,8 @@ data class FlutterPdfPreferences(
     val scrollMode: FlutterPdfScrollMode? = null,
     val pageLayout: FlutterPdfPageLayout? = null,
     val offsetFirstPage: Boolean? = null,
+    /** Readeen: "rtl" or "ltr"; pages run in this direction. */
+    val readingProgression: String? = null,
 ) : Configurable.Preferences<FlutterPdfPreferences> {
 
     override fun plus(other: FlutterPdfPreferences): FlutterPdfPreferences =
@@ -25,7 +28,8 @@ data class FlutterPdfPreferences(
             fit = other.fit ?: fit,
             scrollMode = other.scrollMode ?: scrollMode,
             pageLayout = other.pageLayout ?: pageLayout,
-            offsetFirstPage = other.offsetFirstPage ?: offsetFirstPage
+            offsetFirstPage = other.offsetFirstPage ?: offsetFirstPage,
+            readingProgression = other.readingProgression ?: readingProgression,
         )
 
     /**
@@ -45,6 +49,11 @@ data class FlutterPdfPreferences(
             FlutterPdfScrollMode.VERTICAL -> Axis.VERTICAL
             FlutterPdfScrollMode.HORIZONTAL -> Axis.HORIZONTAL
             null -> null
+        },
+        readingProgression = when (readingProgression) {
+            "rtl" -> ReadingProgression.RTL
+            "ltr" -> ReadingProgression.LTR
+            else -> null
         },
     )
 
@@ -72,7 +81,10 @@ data class FlutterPdfPreferences(
                 else null,
                 offsetFirstPage = if (jsonObject.has("offsetFirstPage") && !jsonObject.isNull("offsetFirstPage"))
                     jsonObject.getBoolean("offsetFirstPage")
-                else null
+                else null,
+                readingProgression = if (jsonObject.has("readingProgression") && !jsonObject.isNull("readingProgression"))
+                    jsonObject.getString("readingProgression")
+                else null,
             )
         }
 
@@ -85,6 +97,7 @@ data class FlutterPdfPreferences(
             preferences.scrollMode?.let { jsonObject.put("scrollMode", it.toFlutterString()) }
             preferences.pageLayout?.let { jsonObject.put("pageLayout", it.toFlutterString()) }
             preferences.offsetFirstPage?.let { jsonObject.put("offsetFirstPage", it) }
+            preferences.readingProgression?.let { jsonObject.put("readingProgression", it) }
             return jsonObject
         }
 
@@ -98,7 +111,8 @@ data class FlutterPdfPreferences(
                 fit = (prefs["fit"] as? String)?.let { FlutterPdfFit.fromString(it) },
                 scrollMode = (prefs["scrollMode"] as? String)?.let { FlutterPdfScrollMode.fromString(it) },
                 pageLayout = (prefs["pageLayout"] as? String)?.let { FlutterPdfPageLayout.fromString(it) },
-                offsetFirstPage = prefs["offsetFirstPage"] as? Boolean
+                offsetFirstPage = prefs["offsetFirstPage"] as? Boolean,
+                readingProgression = prefs["readingProgression"] as? String,
             )
         }
     }

@@ -32,6 +32,8 @@ class PdfReaderView: NSObject, FlutterPlatformView, PDFNavigatorDelegate, Visual
   private var gestureSuppression = PdfGestureSuppression()
   private var edgeNavigation = ReaderEdgeNavigationState()
   private var tapObserverToken: InputObservableToken?
+  /// Readeen: theme tint over the pages.
+  private let tintView = ReadeenTintView()
 
   var publicationIdentifier: String?
 
@@ -87,6 +89,8 @@ class PdfReaderView: NSObject, FlutterPlatformView, PDFNavigatorDelegate, Visual
     pdfViewController.delegate = self
 
     _view.addPinnedSubview(pdfViewController.view)
+    _view.addPinnedSubview(tintView)
+    tintView.apply(style: creationParams["readeenPdfStyle"] as? [String: Any])
 
     currentPdfReaderView = self
     publicationIdentifier = publication.metadata.identifier
@@ -256,6 +260,9 @@ class PdfReaderView: NSObject, FlutterPlatformView, PDFNavigatorDelegate, Visual
       print(TAG, "onMethodCall[setPreferences] args = \(args)")
       let preferences = PDFPreferences(fromMap: args)
       setUserPreferences(preferences: preferences)
+      result(nil)
+    case "readeenPdfStyle":
+      tintView.apply(style: call.arguments as? [String: Any])
       result(nil)
     case "setNavigationConfig":
       let args = call.arguments as? [String: Any]

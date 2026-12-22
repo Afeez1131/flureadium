@@ -254,6 +254,11 @@ extension PDFPreferences {
         if let offsetValue = value as? Bool {
           offsetFirstPage = offsetValue
         }
+      case "readingProgression":
+        // Readeen: right-to-left page order for Arabic and similar books.
+        if let progression = value as? String {
+          readingProgression = progression == "rtl" ? .rtl : .ltr
+        }
       case "backgroundColor":
         if let hexStr = value as? String {
           backgroundColor = Color(hex: hexStr)

@@ -3,6 +3,9 @@ package dev.mulev.flureadium
 import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
 import android.util.AttributeSet
 import android.util.Log
 import android.view.View
@@ -156,6 +159,7 @@ class ReadiumReaderWidget(
         layout.setPadding(0, 0, 0, 0)
 
         ReadiumReader.currentReaderWidget = this
+        if (isPdf) applyReadeenTint(creationParams["readeenPdfStyle"] as? Map<*, *>)
 
         channel = ReadiumReaderChannel(messenger, "$viewTypeChannelName:$id")
         channel.setMethodCallHandler(this)
@@ -328,6 +332,43 @@ class ReadiumReaderWidget(
 
     override fun onTap(x: Double, y: Double) {
         mainScope.launch { channel.onTap(x, y) }
+    }
+
+    /**
+     * Readeen: repaints PDF pages in the reader's theme. White paper becomes
+     * `readeenPaper` and black ink `readeenInk`, through a colour matrix on the
+     * whole reader layer (the pdfium view draws on a canvas, so it applies).
+     * Both missing clears the tint.
+     */
+    private fun applyReadeenTint(style: Map<*, *>?) {
+        fun color(key: String): Int? =
+            (style?.get(key) as? String)?.let { runCatching { Color.parseColor(it) }.getOrNull() }
+
+        val paper = color("readeenPaper")
+        val ink = color("readeenInk")
+        if (paper == null || ink == null) {
+            layout.setLayerType(View.LAYER_TYPE_NONE, null)
+            return
+        }
+        // Each channel: ink + (paper - ink) * input / 255.
+        fun row(index: Int, inkValue: Int, paperValue: Int): FloatArray =
+            FloatArray(5) { i ->
+                when (i) {
+                    index -> (paperValue - inkValue) / 255f
+                    4 -> inkValue.toFloat()
+                    else -> 0f
+                }
+            }
+        val matrix = ColorMatrix(
+            row(0, Color.red(ink), Color.red(paper)) +
+                row(1, Color.green(ink), Color.green(paper)) +
+                row(2, Color.blue(ink), Color.blue(paper)) +
+                floatArrayOf(0f, 0f, 0f, 1f, 0f)
+        )
+        layout.setLayerType(
+            View.LAYER_TYPE_HARDWARE,
+            Paint().apply { colorFilter = ColorMatrixColorFilter(matrix) },
+        )
     }
 
     /** Readeen: forwards a Highlight chosen in the text-selection menu. */
@@ -700,6 +741,11 @@ class ReadiumReaderWidget(
                         } catch (ex: Exception) {
                             result.error("Flureadium", "Failed to set preferences", ex.message)
                         }
+                    }
+
+                    "readeenPdfStyle" -> {
+                        if (isPdf) applyReadeenTint(call.arguments as? Map<*, *>)
+                        result.success(null)
                     }
 
                     "setNavigationConfig" -> {
