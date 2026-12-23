@@ -4,13 +4,20 @@ import UIKit
 /// The editing actions shown in the EPUB long-press selection menu.
 /// Readeen adds Highlight; UIKit finds its selector on `EdgeTapInterceptView`,
 /// the container view in the responder chain above Readium's web view.
-let epubEditingActions: [EditingAction] = [
-  .copy,
-  EditingAction(
-    title: "Highlight", action: #selector(EdgeTapInterceptView.readeenHighlightSelection)),
-  .lookup,
-  .translate,
-]
+/// On iOS 16+ Readium's `UIMenuController` item is never shown, so
+/// `ReadeenEditMenu` inserts Highlight instead and it is left out here.
+var epubEditingActions: [EditingAction] {
+  if #available(iOS 16.0, *) {
+    return [.copy, .lookup, .translate]
+  }
+  return [
+    .copy,
+    EditingAction(
+      title: "Highlight", action: #selector(EdgeTapInterceptView.readeenHighlightSelection)),
+    .lookup,
+    .translate,
+  ]
+}
 
 /// Builds the configuration the EPUB reader hands to Readium.
 ///

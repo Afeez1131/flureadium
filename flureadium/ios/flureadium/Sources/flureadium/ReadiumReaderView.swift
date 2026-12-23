@@ -101,6 +101,7 @@ class ReadiumReaderView: NSObject, FlutterPlatformView, EPUBNavigatorDelegate, V
     print(TAG, "Publication: (identifier=\(String(describing: publication.metadata.identifier)),title=\(String(describing: publication.metadata.title)))")
     print(TAG, "Added publication at \(String(describing: publication.baseURL))")
 
+    ReadeenEditMenu.install()
     let config = makeEpubNavigatorConfiguration(preferences: defaultPreferences)
 
     let navigator = try! EPUBNavigatorViewController(
