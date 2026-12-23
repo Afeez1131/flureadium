@@ -34,6 +34,8 @@ class ReadiumReaderView: NSObject, FlutterPlatformView, EPUBNavigatorDelegate, V
   private var isDisposed = false
   private var edgeNavigation = ReaderEdgeNavigationState()
   private var tapObserverToken: InputObservableToken?
+  /// Readeen: decoration groups whose taps are already reported to Flutter.
+  private var observedDecorationGroups = Set<String>()
   private let userScripts: [WKUserScript]
   private let page: EpubPageBridge
   private let pointerSettler = SpreadPointerSettler()
@@ -260,7 +262,18 @@ class ReadiumReaderView: NSObject, FlutterPlatformView, EPUBNavigatorDelegate, V
 
   func applyDecorations(_ decorations: [Decoration], forGroup groupIdentifier: String) {
     print(TAG, "onMethodApplyDecorations: \(decorations) identifier: \(groupIdentifier)")
+    observeDecorationTaps(inGroup: groupIdentifier)
     self.readiumViewController.apply(decorations: decorations, in: groupIdentifier)
+  }
+
+  /// Readeen: reports taps on a group's decorations once per group. Readium
+  /// then keeps the tap from the tap observer, so it does not toggle chrome.
+  private func observeDecorationTaps(inGroup group: String) {
+    guard observedDecorationGroups.insert(group).inserted else { return }
+    readiumViewController.observeDecorationInteractions(inGroup: group) { [weak self] event in
+      guard let self, !self.isDisposed else { return }
+      self.channel.onReadeenDecorationTap(id: event.decoration.id, group: event.group)
+    }
   }
 
   func getFirstVisibleLocator() async -> Locator? {

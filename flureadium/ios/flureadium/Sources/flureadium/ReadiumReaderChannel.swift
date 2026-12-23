@@ -24,6 +24,11 @@ class ReadiumReaderChannel: FlutterMethodChannel {
     invokeMethod("onTap", arguments: ["x": Double(position.x), "y": Double(position.y)])
   }
 
+  /// Readeen: the reader tapped a decoration, such as a highlight.
+  func onReadeenDecorationTap(id: String, group: String) {
+    invokeMethod("onReadeenDecorationTap", arguments: ["id": id, "group": group])
+  }
+
   /// Readeen: the reader chose Highlight in the text-selection menu.
   func onReadeenHighlight(locatorJson: String) {
     invokeMethod("onReadeenHighlight", arguments: locatorJson)

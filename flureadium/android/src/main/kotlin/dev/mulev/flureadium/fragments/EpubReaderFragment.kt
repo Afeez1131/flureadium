@@ -22,6 +22,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import org.readium.r2.navigator.DecorableNavigator
 import org.readium.r2.navigator.Decoration
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.navigator.epub.EpubPreferences
@@ -159,7 +160,34 @@ class EpubReaderFragment : VisualReaderFragment(), EpubNavigatorFragment.Listene
             return
         }
 
+        observeDecorationTaps(navigator, group)
         navigator.applyDecorations(decorations, group)
+    }
+
+    /**
+     * Readeen: decoration groups whose taps reach Flutter, for the navigator
+     * they were registered on. A new navigator starts with none.
+     */
+    private var decorationTapNavigator: EpubNavigatorFragment? = null
+    private val decorationTapGroups = mutableSetOf<String>()
+
+    private val decorationTapListener = object : DecorableNavigator.Listener {
+        override fun onDecorationActivated(event: DecorableNavigator.OnActivatedEvent): Boolean {
+            val widget = ReadiumReader.currentReaderWidget ?: return false
+            widget.onReadeenDecorationTap(event.decoration.id, event.group)
+            // Consumed, so the tap does not also toggle the reader's chrome.
+            return true
+        }
+    }
+
+    private fun observeDecorationTaps(navigator: EpubNavigatorFragment, group: String) {
+        if (decorationTapNavigator !== navigator) {
+            decorationTapNavigator = navigator
+            decorationTapGroups.clear()
+        }
+        if (decorationTapGroups.add(group)) {
+            navigator.addDecorationListener(group, decorationTapListener)
+        }
     }
 
     /**

@@ -27,6 +27,7 @@ class ReadiumReaderChannel extends MethodChannel {
     this.onExternalLinkActivated,
     this.onTap,
     this.onHighlightSelection,
+    this.onDecorationTap,
   }) {
     setMethodCallHandler(onMethodCall);
   }
@@ -45,6 +46,11 @@ class ReadiumReaderChannel extends MethodChannel {
   /// Readeen: called with the selection when the reader chooses Highlight in
   /// the native text-selection menu. The selection is already cleared.
   void Function(Locator)? onHighlightSelection;
+
+  /// Readeen: called when the reader taps a decoration (a highlight) applied
+  /// with [applyDecorations], with its id and group. The tap is not also
+  /// reported to [onTap].
+  void Function(String id, String group)? onDecorationTap;
 
   /// Go e.g. navigate to a specific locator in the publication.
   Future<void> go(
@@ -196,6 +202,11 @@ class ReadiumReaderChannel extends MethodChannel {
           );
           R2Log.d('onTap $position');
           onTap?.call(position);
+
+          return null;
+        case 'onReadeenDecorationTap':
+          final args = call.arguments as Map;
+          onDecorationTap?.call(args['id'] as String, args['group'] as String);
 
           return null;
         case 'onReadeenHighlight':

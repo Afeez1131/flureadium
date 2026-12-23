@@ -23,6 +23,7 @@ ReadiumReaderChannel createReadiumReaderChannel(
   ValueChanged<String>? onExternalLinkActivated,
   void Function(Offset)? onTap,
   void Function(Locator)? onHighlightSelection,
+  void Function(String id, String group)? onDecorationTap,
 }) {
   return ReadiumReaderChannel(
     '$_viewType:$id',
@@ -30,6 +31,7 @@ ReadiumReaderChannel createReadiumReaderChannel(
     onExternalLinkActivated: onExternalLinkActivated,
     onTap: onTap,
     onHighlightSelection: onHighlightSelection,
+    onDecorationTap: onDecorationTap,
   );
 }
 
@@ -40,6 +42,7 @@ class ReadiumReaderWidget extends StatefulWidget {
     this.initialLocator,
     this.onTap,
     this.onHighlightSelection,
+    this.onDecorationTap,
     this.readeenPdfStyle,
     this.onExternalLinkActivated,
     this.onLocatorChanged,
@@ -68,6 +71,11 @@ class ReadiumReaderWidget extends StatefulWidget {
   /// Readeen: called with the selection when the reader chooses Highlight in
   /// the native text-selection menu (EPUB only).
   final void Function(Locator selection)? onHighlightSelection;
+
+  /// Readeen: called when the reader taps a decoration applied with
+  /// [applyDecorations] (EPUB only), with the decoration's id and group.
+  /// A tap on a decoration does not also reach [onTap].
+  final void Function(String id, String group)? onDecorationTap;
 
   /// Readeen: PDF page direction and theme tint. Changes apply live.
   final ReadeenPdfStyle? readeenPdfStyle;
@@ -379,6 +387,7 @@ class _ReadiumReaderWidgetState extends State<ReadiumReaderWidget>
       onExternalLinkActivated: widget.onExternalLinkActivated,
       onTap: widget.onTap,
       onHighlightSelection: widget.onHighlightSelection,
+      onDecorationTap: widget.onDecorationTap,
     );
 
     // Register as current widget only after _channel is assigned.

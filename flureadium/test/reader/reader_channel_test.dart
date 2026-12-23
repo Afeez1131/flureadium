@@ -223,4 +223,52 @@ void main() {
       expect(seen, const Offset(1, 2));
     });
   });
+
+  group('onReadeenDecorationTap', () {
+    test('reports the tapped decoration id and group', () async {
+      (String, String)? seen;
+      channel = ReadiumReaderChannel(
+        channelName,
+        onPageChanged: (_) {},
+        onDecorationTap: (id, group) => seen = (id, group),
+      );
+
+      await channel.onMethodCall(
+        const MethodCall('onReadeenDecorationTap', {
+          'id': 'h1',
+          'group': 'readeen',
+        }),
+      );
+
+      expect(seen, ('h1', 'readeen'));
+    });
+
+    test(
+      'a malformed payload is dropped without breaking later taps',
+      () async {
+        (String, String)? seen;
+        channel = ReadiumReaderChannel(
+          channelName,
+          onPageChanged: (_) {},
+          onDecorationTap: (id, group) => seen = (id, group),
+        );
+
+        await expectLater(
+          channel.onMethodCall(
+            const MethodCall('onReadeenDecorationTap', {'id': 7}),
+          ),
+          completes,
+        );
+        expect(seen, isNull);
+
+        await channel.onMethodCall(
+          const MethodCall('onReadeenDecorationTap', {
+            'id': 'h2',
+            'group': 'g',
+          }),
+        );
+        expect(seen, ('h2', 'g'));
+      },
+    );
+  });
 }

@@ -371,6 +371,11 @@ class ReadiumReaderWidget(
         )
     }
 
+    /** Readeen: forwards a tap on a decoration, such as a highlight. */
+    fun onReadeenDecorationTap(id: String, group: String) {
+        mainScope.launch { channel.onReadeenDecorationTap(id, group) }
+    }
+
     /** Readeen: forwards a Highlight chosen in the text-selection menu. */
     fun onReadeenHighlight(locator: Locator) {
         mainScope.launch { channel.onReadeenHighlight(locator) }
