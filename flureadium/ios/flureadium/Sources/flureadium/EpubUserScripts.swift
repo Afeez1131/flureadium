@@ -39,8 +39,45 @@ enum EpubUserScripts {
     scripts.append(
       WKUserScript(
         source: pointerSettleSource, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+    scripts.append(
+      WKUserScript(
+        source: selectionScrollLockSource, injectionTime: .atDocumentStart,
+        forMainFrameOnly: false))
     return scripts
   }
+
+  /// The release entry point `selectionScrollLockSource` installs on `window`.
+  static let selectionLockReleaseName = "__readeenReleaseSelectionLock"
+
+  /// Readeen: keeps a paginated page still while text is being selected.
+  ///
+  /// WebKit scrolls the document sideways when a selection handle is dragged
+  /// towards the edge of the view. In paginated mode that slides the reader
+  /// part-way into the next page mid-selection. While the selection is not
+  /// collapsed, any change to `scrollLeft` is put back. Scroll mode moves
+  /// vertically, so it is untouched. A page turn made while text is selected
+  /// clears the selection and calls the release function first (see
+  /// `ReaderEdgeNavigationState.turnPage`), so the lock never blocks it.
+  static let selectionScrollLockSource = """
+    (function() {
+        var lockedLeft = null;
+        function scroller() { return document.scrollingElement || document.documentElement; }
+        window.\(selectionLockReleaseName) = function() { lockedLeft = null; };
+        document.addEventListener('selectionchange', function() {
+            var selection = document.getSelection();
+            if (selection && !selection.isCollapsed) {
+                if (lockedLeft === null) lockedLeft = scroller().scrollLeft;
+            } else {
+                lockedLeft = null;
+            }
+        });
+        window.addEventListener('scroll', function() {
+            if (lockedLeft !== null && scroller().scrollLeft !== lockedLeft) {
+                scroller().scrollLeft = lockedLeft;
+            }
+        }, { passive: true });
+    })();
+    """
 
   /// Read by our helper JS to branch on platform.
   static let platformFlagsSource = "const isAndroid=false,isIos=true;"

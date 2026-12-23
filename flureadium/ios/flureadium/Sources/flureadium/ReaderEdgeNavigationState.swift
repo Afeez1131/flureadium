@@ -76,12 +76,24 @@ struct ReaderEdgeNavigationState {
     { [weak navigator] in
       Task { @MainActor in
         guard let navigator else { return }
+        await releaseSelection(on: navigator)
         let options = NavigatorGoOptions(animated: animated)
         _ = left
           ? await navigator.goLeft(options: options)
           : await navigator.goRight(options: options)
       }
     }
+  }
+
+  /// Readeen: a page turned while text is selected drops the selection and
+  /// lifts the scroll lock that holds the page still during a selection, so
+  /// the turn is not undone.
+  @MainActor
+  private static func releaseSelection(on navigator: VisualNavigator) async {
+    guard let epub = navigator as? EPUBNavigatorViewController, epub.currentSelection != nil
+    else { return }
+    epub.clearSelection()
+    _ = await epub.evaluateJavaScript("window.\(EpubUserScripts.selectionLockReleaseName)?.()")
   }
 
   /// 44 pt is the iOS HIG minimum tap target; 120 pt keeps the two zones from

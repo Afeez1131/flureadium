@@ -17,11 +17,11 @@ final class EpubUserScriptsTests: XCTestCase {
         )
     }
 
-    func testMakeReturnsSevenScripts() {
+    func testMakeReturnsEightScripts() {
         XCTAssertEqual(
             makeScripts().count,
-            7,
-            "two JS helpers, the platform flags, two CSS injections, click synthesis, and the pointer settle"
+            8,
+            "two JS helpers, the platform flags, two CSS injections, click synthesis, the pointer settle, and the selection scroll lock"
         )
     }
 
@@ -39,6 +39,15 @@ final class EpubUserScriptsTests: XCTestCase {
             scripts[6].injectionTime,
             .atDocumentStart,
             "the pointer bookkeeping has to be listening before the page can see a touch"
+        )
+        XCTAssertEqual(
+            scripts[7].injectionTime,
+            .atDocumentStart,
+            "the selection scroll lock has to be listening before the first selection"
+        )
+        XCTAssertTrue(
+            scripts[7].source.contains("window.\(EpubUserScripts.selectionLockReleaseName) = function"),
+            "native releases the lock by this name before a page turn"
         )
     }
 
